@@ -142,4 +142,4 @@ With the unchanged initial transaction records, the first two queries are expect
 
 ## Academic Context
 
-The project demonstrates relational data modeling, SQL programming, integrity constraints, database automation, and operational reporting for a retail business scenario.
+This project demonstrates Java desktop development, MVC separation of concerns, JDBC integration, SQL queries, relational data modeling, transactions, and rule-based library workflows as part of university coursework.
