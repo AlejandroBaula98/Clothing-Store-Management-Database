@@ -68,7 +68,7 @@ The script contains 50 initial records per table. The database is named `DB_TIEN
 
 ```text
 Clothing-Store-Management-Database/
-├── TiendaDeRopa.sql    # Original schema, demo data, database objects, and queries
+├── TiendaDeRopa.sql    # Schema, sample data, database objects, and queries
 └── README.md
 ```
 
@@ -94,9 +94,11 @@ Open SSMS and connect to your local SQL Server instance. Open `TiendaDeRopa.sql`
 
 Use a fresh development environment where `DB_TIENDA_ROPA` does not already exist. Select **Execute** in SSMS (or press F5) to run the complete script.
 
-The file creates the database, defines its tables and constraints, inserts the sample records, creates views, triggers and stored procedures, and runs example queries. Refresh the **Databases** node in Object Explorer to locate the new database.
+The file creates the database, defines its tables and constraints, inserts the sample records, creates views, triggers and stored procedures, and runs example queries.
 
-The script is not designed to be executed repeatedly against an existing database. Do not delete an existing database that contains valuable data.
+Refresh the **Databases** node in Object Explorer to locate the new database.
+
+**Important:** The script is not idempotent. Running it repeatedly against an existing database may produce errors or duplicate sample records. If the database already exists, use a separate test database by changing the database name in a local copy of the script. Do not delete an existing database that contains valuable data.
 
 ### 4. Explore the database
 
@@ -106,11 +108,12 @@ After successful execution, open a new query window and try these read-only exam
 USE DB_TIENDA_ROPA;
 GO
 
-SELECT COUNT(*) AS TotalVentas
+SELECT COUNT(*) AS TotalVentas,
+       SUM(Total) AS MontoTotalVentas
 FROM Venta;
 
-SELECT SUM(Total) AS MontoTotalVentas
-FROM Venta;
+SELECT COUNT(*) AS TotalProductos
+FROM Producto;
 
 SELECT TOP (10) *
 FROM vw_Ventas_Clientes;
@@ -123,15 +126,32 @@ EXEC sp_ReporteVentasPorRangoFecha
     @FechaFin = '20261231';
 ```
 
-With the unchanged initial transaction records, the first two queries are expected to return 50 sales headers and a total of 6,025,170, respectively.
+## Testing and Validation
 
-## Publication and Validation Notes
+The published SQL script was successfully executed in Microsoft SQL Server using SSMS on December 17, 2026.
+
+A fresh test database named `DB_TIENDA_ROPA_TEST` was used to avoid conflicts with an existing database. Only the database name was changed locally for testing; the SQL implementation remained unchanged.
+
+| Test | Expected Result | Actual Result | Status |
+| --- | --- | --- | --- |
+| SQL script execution | No execution errors | Successful | Passed |
+| Sales count | 50 | 50 | Passed |
+| Total sales amount | 6,025,170 | 6,025,170 | Passed |
+| Product count | 50 | 50 | Passed |
+| Customer sales view | Returns sales records | Successful | Passed |
+| Branch inventory procedure | Returns inventory records | Successful | Passed |
+
+These tests confirm successful database initialization, sample data insertion, selected queries, and the tested view and stored procedure.
+
+Individual behavioral and edge-case testing of all triggers and stored procedures remains outside the scope of this validation.
+
+## Publication and Data Privacy
 
 - The original schema, constraints, queries, views, triggers, and stored procedure definitions remain unchanged.
-- Customer identities, supplier names, and contact information in the customer, supplier, and branch sample records have been replaced with synthetic demonstration values for public distribution. Record counts, generated identifiers, relationships, catalog data, and transaction amounts are preserved.
+- Customer identities, supplier names, and contact information in the customer, supplier, and branch sample records have been replaced with synthetic demonstration values for public distribution.
+- Record counts, generated identifiers, relationships, catalog data, and transaction amounts are preserved.
 - The published SQL file was checked against the original script: all bytes outside the three modified seed-data value blocks match exactly.
-- All 600 initial records and their foreign-key relationships were validated locally using a temporary SQLite-compatible adaptation of the table definitions and inserts. This is a data-integrity check, not an execution test of SQL Server-specific features.
-- The original SQL Server script has not yet been executed end to end in the review environment.
+- All 600 initial records and their foreign-key relationships were additionally validated using a temporary SQLite-compatible adaptation of the table definitions and inserts.
 
 ## Limitations
 
@@ -139,6 +159,11 @@ With the unchanged initial transaction records, the first two queries are expect
 - The seed inserts precede trigger creation. The original sample stock and transaction history are therefore not fully reconciled; some transaction headers lack details.
 - The inventory triggers handle inserts against existing matching inventory rows. Additional handling for missing rows, multi-row operations, updates, and deletes is needed for a complete stock-management workflow.
 - The original total-calculation triggers and transaction procedures would require additional edge-case and concurrency testing before production use.
+
+## Academic Context
+
+The project demonstrates relational data modeling, SQL programming, integrity constraints, database automation, and operational reporting for a retail business scenario.
+
 
 ## Academic Context
 
