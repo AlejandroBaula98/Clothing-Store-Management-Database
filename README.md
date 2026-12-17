@@ -1,33 +1,145 @@
-# Gestión de tienda de ropa en SQL Server
+# 👕 Clothing Store Management Database
 
-Base de datos relacional en T-SQL para gestionar un catálogo de ropa, inventario por sucursal y movimientos de compra y venta. El script incluye el esquema, los registros iniciales y ejemplos de consultas operativas.
+An academic relational database project developed in Microsoft SQL Server using Transact-SQL (T-SQL). It models a clothing retailer's product catalog, branch-level inventory, customers, suppliers, purchases, and sales.
 
-## Cómo funciona
+Developed as a team project for the **SC-404 — Fundamentals of Relational Database Design** course at Universidad Fidélitas, Costa Rica. The original database design, SQL logic, and Spanish identifiers are preserved.
 
-| Componente | Implementación |
+## 🛠️ Technologies and Concepts
+
+- Microsoft SQL Server and Transact-SQL (T-SQL)
+- SQL Server Management Studio (SSMS)
+- Relational database design and referential integrity
+- Primary keys, foreign keys, unique and check constraints
+- Views, stored procedures, triggers, and aggregate queries
+- Input validation and exception handling
+
+## Features
+
+| Module | Implementation |
 | --- | --- |
-| Catálogo | `Producto` relaciona cada artículo con su marca, categoría y temporada e incluye talla, color y precio. |
-| Inventario por sucursal | `Inventario` vincula cada producto con una sucursal y registra sus existencias. |
-| Compras y ventas | Las cabeceras se separan de `DetalleCompra` y `DetalleVenta`, donde se guardan cantidades, precios unitarios y subtotales. |
-| Triggers | Al insertar un detalle, el inventario sube en las compras y baja en las ventas. Otros triggers recalculan los totales al insertar, actualizar o eliminar detalles. |
-| Consultas y reportes | Las vistas relacionan transacciones con clientes, proveedores, sucursales y productos. Los procedimientos almacenados permiten consultar inventario y generar reportes de ventas por rango de fechas. |
+| Product catalog | Clothing products organized by brand, category, season, size, color, and price. |
+| Inventory | Tracks the stock of each product at individual branches. |
+| Customers and suppliers | Stores customer and supplier records and associates them with transactions. |
+| Purchases and sales | Separates transaction headers from line items, including quantities, unit prices, and subtotals. |
+| Triggers | Adjusts existing inventory records when purchase or sale details are inserted and recalculates transaction totals after changes to detail records. |
+| Views | Joins transaction, customer, supplier, branch, and product information for reporting. |
+| Stored procedures | Registers and updates selected records, consults branch inventory, and generates sales reports by date range. |
+| Analytics | Includes example queries for sales counts, revenue, and product price statistics. |
 
-## Cómo ejecutarlo
+## Database Overview
 
-1. [Descargue](https://raw.githubusercontent.com/AlejandroBaula98/Proyecto-gestion-tienda-ropa-sql/main/EntregaFinal.rar) y extraiga `TiendaDeRopa.sql`.
-2. Abra el script en SQL Server Management Studio y conéctese a una instancia de prueba con permiso para crear bases de datos.
-3. Ejecute el script completo. Usa separadores de lote `GO` y crea la base `DB_TIENDA_ROPA`. Para repetirlo, use una instancia donde ese nombre esté disponible.
+| Object | Count |
+| --- | ---: |
+| Tables | 12 |
+| Views | 5 |
+| Triggers | 4 |
+| Stored procedures | 10 |
+| Initial sample records | 600 |
 
-## Consultas de prueba
+The script contains 50 initial records per table. The database is named `DB_TIENDA_ROPA`.
+
+### Tables
+
+- Catalog: `Producto`, `Marca`, `Categoria`, `Temporada`
+- Branches and stock: `Sucursal`, `Inventario`
+- Business contacts: `Cliente`, `Proveedor`
+- Sales: `Venta`, `DetalleVenta`
+- Purchases: `Compra`, `DetalleCompra`
+
+### Views
+
+- `vw_Ventas_Clientes`
+- `vw_Ventas_Sucursales`
+- `vw_DetalleVentas_Productos`
+- `vw_Compras_Proveedores`
+- `vw_DetalleCompras_Productos`
+
+### Stored Procedures
+
+| Purpose | Procedures |
+| --- | --- |
+| Customer management | `sp_InsertarCliente`, `sp_ActualizarCliente` |
+| Product management | `sp_InsertarProducto`, `sp_ActualizarPrecioProducto` |
+| Sales | `sp_RegistrarVenta`, `sp_RegistrarDetalleVenta` |
+| Purchases | `sp_RegistrarCompra`, `sp_RegistrarDetalleCompra` |
+| Reporting | `sp_ConsultarInventarioSucursal`, `sp_ReporteVentasPorRangoFecha` |
+
+## Project Structure
+
+```text
+Clothing-Store-Management-Database/
+├── TiendaDeRopa.sql    # Original schema, demo data, database objects, and queries
+└── README.md
+```
+
+## 🚀 Getting Started
+
+### Requirements
+
+- Microsoft SQL Server (a local development instance, such as Developer or Express).
+- SQL Server Management Studio (SSMS), or another SQL Server client that supports T-SQL batches separated by `GO`.
+- Permission to create a database on the selected instance.
+
+This is a SQL Server project, not a MySQL, MariaDB, or phpMyAdmin project.
+
+### 1. Download the project
+
+Select **Code → Download ZIP** on GitHub and extract the archive, or clone the repository.
+
+### 2. Connect to SQL Server
+
+Open SSMS and connect to your local SQL Server instance. Open `TiendaDeRopa.sql` using **File → Open → File**.
+
+### 3. Execute the SQL script
+
+Use a fresh development environment where `DB_TIENDA_ROPA` does not already exist. Select **Execute** in SSMS (or press F5) to run the complete script.
+
+The file creates the database, defines its tables and constraints, inserts the sample records, creates views, triggers and stored procedures, and runs example queries. Refresh the **Databases** node in Object Explorer to locate the new database.
+
+The script is not designed to be executed repeatedly against an existing database. Do not delete an existing database that contains valuable data.
+
+### 4. Explore the database
+
+After successful execution, open a new query window and try these read-only examples:
 
 ```sql
 USE DB_TIENDA_ROPA;
 GO
 
-SELECT TOP (10) *
-FROM dbo.vw_Ventas_Sucursales;
+SELECT COUNT(*) AS TotalVentas
+FROM Venta;
 
-EXEC dbo.sp_ConsultarInventarioSucursal @IdSucursal = 1;
+SELECT SUM(Total) AS MontoTotalVentas
+FROM Venta;
+
+SELECT TOP (10) *
+FROM vw_Ventas_Clientes;
+
+EXEC sp_ConsultarInventarioSucursal
+    @IdSucursal = 1;
+
+EXEC sp_ReporteVentasPorRangoFecha
+    @FechaInicio = '20240101',
+    @FechaFin = '20261231';
 ```
 
-La primera consulta muestra ventas asociadas con una sucursal. La segunda devuelve el inventario de la sucursal indicada, ordenado por existencias.
+With the unchanged initial transaction records, the first two queries are expected to return 50 sales headers and a total of 6,025,170, respectively.
+
+## Publication and Validation Notes
+
+- The original schema, constraints, queries, views, triggers, and stored procedure definitions remain unchanged.
+- Customer identities, supplier names, and contact information in the customer, supplier, and branch sample records have been replaced with synthetic demonstration values for public distribution. Record counts, generated identifiers, relationships, catalog data, and transaction amounts are preserved.
+- The published SQL file was checked against the original script: all bytes outside the three modified seed-data value blocks match exactly.
+- All 600 initial records and their foreign-key relationships were validated locally using a temporary SQLite-compatible adaptation of the table definitions and inserts. This is a data-integrity check, not an execution test of SQL Server-specific features.
+- The original SQL Server script has not yet been executed end to end in the review environment.
+
+## Limitations
+
+- This is an academic database demonstration, not a production retail system.
+- The seed inserts precede trigger creation. The original sample stock and transaction history are therefore not fully reconciled; some transaction headers lack details.
+- The inventory triggers handle inserts against existing matching inventory rows. Additional handling for missing rows, multi-row operations, updates, and deletes is needed for a complete stock-management workflow.
+- The original total-calculation triggers and transaction procedures would require additional edge-case and concurrency testing before production use.
+
+## Academic Context
+
+The project demonstrates relational data modeling, SQL programming, integrity constraints, database automation, and operational reporting for a retail business scenario.
