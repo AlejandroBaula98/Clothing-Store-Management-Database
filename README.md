@@ -164,7 +164,3 @@ Individual behavioral and edge-case testing of all triggers and stored procedure
 
 The project demonstrates relational data modeling, SQL programming, integrity constraints, database automation, and operational reporting for a retail business scenario.
 
-
-## Academic Context
-
-This project demonstrates Java desktop development, MVC separation of concerns, JDBC integration, SQL queries, relational data modeling, transactions, and rule-based library workflows as part of university coursework.
